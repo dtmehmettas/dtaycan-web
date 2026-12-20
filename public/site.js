@@ -2,24 +2,38 @@
   var menu = document.getElementById('menu');
   var burger = document.getElementById('burger');
   if (burger && menu) {
+    function closeMenu() {
+      menu.classList.remove('open');
+      burger.setAttribute('aria-expanded', 'false');
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && menu.classList.contains('open')) {
+        closeMenu();
+        burger.focus();
+      }
+    });
     burger.addEventListener('click', function () {
       var open = menu.classList.toggle('open');
       burger.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     menu.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', function () { menu.classList.remove('open'); });
+      a.addEventListener('click', function () { closeMenu(); });
     });
   }
   var f = document.getElementById('randevuForm');
   if (f) {
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var btn = f.querySelector('button'); btn.disabled = true; btn.textContent = 'Gönderiliyor…';
+      var btn = f.querySelector('button'); var label = btn.textContent;
+      document.getElementById('formOk').hidden = true;
+      document.getElementById('formErr').hidden = true;
+      btn.disabled = true;
+      btn.textContent = f.dataset.pending || label;
       fetch('/randevu.php', { method: 'POST', body: new FormData(f) })
-        .then(function (r) { return r.json(); })
+        .then(function (r) { if (!r.ok) throw Error(); return r.json(); })
         .then(function (j) { if (!j.ok) throw 0; f.reset(); document.getElementById('formOk').hidden = false; document.getElementById('formErr').hidden = true; })
         .catch(function () { document.getElementById('formErr').hidden = false; })
-        .finally(function () { btn.disabled = false; btn.textContent = 'Beni arayın'; });
+        .finally(function () { btn.disabled = false; btn.textContent = label; });
     });
   }
 })();
@@ -35,25 +49,6 @@
     i = (i + 1) % slides.length;
     slides[i].classList.add('on'); if (dots[i]) dots[i].classList.add('on');
   }, 6000);
-})();
-
-// Giriş başlığı: yazılan metin efekti (hareket azaltma tercihinde anında görünür)
-(function () {
-  var els = document.querySelectorAll('.type, .type-p');
-  if (!els.length) return;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var tgt = function (el) { return el.querySelector('.typed') || el; };
-  els.forEach(function (el) { if (reduce) tgt(el).textContent = el.getAttribute('data-text'); });
-  if (reduce) return;
-  function typeInto(el, text, speed, done) {
-    var i = 0; el.classList.add('typing');
-    var t = tgt(el);
-    (function step() { t.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(step, speed); else { el.classList.remove('typing'); done && done(); } })();
-  }
-  var h = document.querySelectorAll('.type'); var p = document.querySelector('.type-p');
-  typeInto(h[0], h[0].getAttribute('data-text'), 45, function () {
-    typeInto(h[1], h[1].getAttribute('data-text'), 45, function () { if (p) typeInto(p, p.getAttribute('data-text'), 9); });
-  });
 })();
 
 // Basında: YouTube videosu tıklanınca yüklenir (çerezsiz gömme)

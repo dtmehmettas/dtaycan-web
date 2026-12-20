@@ -1,0 +1,21 @@
+name: Site checks
+on:
+  pull_request:
+    branches: [deploy]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          for file in public/*.php ops/*.php; do php -l "$file"; done
+          php tests/form.php
+          python3 tests/concurrency.py
+          python3 tests/endpoint.py
+          python3 tests/site.py
+          node --check public/site.js
