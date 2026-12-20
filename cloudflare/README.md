@@ -20,3 +20,7 @@ Cloudflare kaynak haritasındaki özgün src/index.js dosyasını özel bir konu
 - Gönderim öncesi şifreli kayıt yazılır. E-posta kabulünde içerik temizlenir. pending başarısız, uzun süredir sending durumundaki kayıtlar belirsizdir. Kimlik ve zaman dışında kişisel veri göstermeyen bir operasyon alarmı kurun. Yetkili kişi teslimi kontrol etmeden tekrar göndermeyin. Otomatik tekrar gönderim yoktur. recover yalnızca yetkili özel ortamda kullanılmalıdır.
 - Taslak süreler sent için 10 dakika, diğerleri için 7 gün ve hız sınırlaması için 20 saniyedir. Fiziksel silme scheduled görevinin çalışmasına bağlıdır. KVKK, veri aktarımı, yedekler, D1 Time Travel ve saklama süreleri onaylanmadan üretimde veri toplamaya başlamayın. Zamanlayıcı ve alarm henüz kurulmadı.
 - Paylaşılan Worker'ın diğer siteleri, tüm bağlamaları, yönlendirmeleri ve ayarları korunmalı. Testte gerçek posta yerine sahte gönderici kullanın. Üretim için sürüm geri dönüş planı ve ayrı yayın onayı gerekir.
+
+## Pages paketini karşılaştırma
+
+Açılmış yayın klasörünü depodan ayrı tutun. `python3 cloudflare/check_pages.py /path/to/pages` komutu dosya değiştirmeden site haritasını, canonical ve hreflang bağlantılarını, sekiz dilde form alanlarını ve sunucu dosyalarını kontrol eder. İlk 20 bulguyu ve toplam sayıyı gösterir. Bu kontrol HTML form hedeflerini okur. JavaScript tarafından seçilen hedefleri, Pages yönlendirmelerini ve çalışma zamanı davranışını ayrıca doğrulayın. CI yalnızca sentetik örnekleri kullanır.

@@ -31,3 +31,4 @@ jobs:
         with:
           node-version: 24
       - run: node cloudflare/test.mjs
+      - run: python3 -B cloudflare/test_pages.py
