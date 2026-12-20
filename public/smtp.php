@@ -14,7 +14,7 @@ function dtaycan_smtp_send(string $to, string $subject, string $body, string $fr
         array_multisort($weights, SORT_ASC, $mxs);
         $hosts = $mxs;
     }
-    if (!$hosts) $hosts = [$domain];
+    if (!$hosts) return false;
 
     $fromDomain = substr(strrchr($from, '@'), 1);
     $msgId = '<' . bin2hex(random_bytes(12)) . '@' . $fromDomain . '>';
@@ -25,40 +25,40 @@ function dtaycan_smtp_send(string $to, string $subject, string $body, string $fr
         . "Message-ID: $msgId\r\n"
         . "MIME-Version: 1.0\r\n"
         . "Content-Type: text/plain; charset=UTF-8\r\n"
-        . "Content-Transfer-Encoding: 8bit\r\n";
-    $data = $headers . "\r\n" . str_replace("\n", "\r\n", str_replace("\r\n", "\n", $body));
-    $data = preg_replace('/^\./m', '..', $data); // nokta doldurma
-
+        . "Content-Transfer-Encoding: base64\r\n";
+    $data = $headers . "\r\n" . chunk_split(base64_encode($body));
     foreach ($hosts as $host) {
-        $sock = @stream_socket_client("tcp://$host:25", $errno, $errstr, 10);
-        if (!$sock) { $log .= "$host: baglanti yok ($errstr)\n"; continue; }
-        stream_set_timeout($sock, 15);
-        $read = function () use ($sock) {
-            $out = '';
-            while (($line = fgets($sock, 1024)) !== false) { $out .= $line; if (!isset($line[3]) || $line[3] !== '-') break; }
-            return $out;
-        };
-        $cmd = function ($c) use ($sock, $read, &$log) { fwrite($sock, $c . "\r\n"); $r = $read(); $log .= substr($c, 0, 40) . " -> " . trim(substr($r, 0, 80)) . "\n"; return $r; };
-        $ok = function ($r) { return $r !== '' && in_array($r[0], ['2', '3'], true); };
-
-        $r = $read();
-        if (!$ok($r)) { fclose($sock); $log .= "$host: banner $r\n"; continue; }
-        $r = $cmd("EHLO $fromDomain");
-        if ($ok($r) && stripos($r, 'STARTTLS') !== false) {
-            $r = $cmd('STARTTLS');
-            if ($ok($r) && @stream_socket_enable_crypto($sock, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
-                $r = $cmd("EHLO $fromDomain");
-            }
+        $host = rtrim($host, '.');
+        if (!$host) continue;
+        $context = stream_context_create(['ssl'=>[
+            'peer_name'=>$host, 'verify_peer'=>true, 'verify_peer_name'=>true
+        ]]);
+        $sock = @stream_socket_client("tcp://$host:25", $errno, $errstr, 4, STREAM_CLIENT_CONNECT, $context);
+        if (!$sock) continue;
+        try {
+            stream_set_timeout($sock, 5);
+            $expect = function ($code, $command = null) use ($sock) {
+                if ($command !== null && fwrite($sock, $command."\r\n") !== strlen($command)+2) return false;
+                $reply = '';
+                while (($line = fgets($sock, 1024)) !== false) {
+                    if (substr($line, 0, 3) !== $code || strlen($reply) > 16384) return false;
+                    $reply .= $line;
+                    if (substr($line, 3, 1) === ' ') return $reply;
+                    if (substr($line, 3, 1) !== '-') return false;
+                }
+                return false;
+            };
+            if (!$expect('220') || !($ehlo = $expect('250', "EHLO $fromDomain")) ||
+                !preg_match('/^250[ -]STARTTLS\s*$/mi', $ehlo) || !$expect('220', 'STARTTLS') ||
+                !@stream_socket_enable_crypto($sock, true, STREAM_CRYPTO_METHOD_TLS_CLIENT) ||
+                !$expect('250', "EHLO $fromDomain") ||
+                !$expect('250', "MAIL FROM:<$from>") ||
+                !$expect('250', "RCPT TO:<$to>") || !$expect('354', 'DATA')) continue;
+            // Avoid duplicate delivery if the acknowledgement is lost.
+            return (bool)$expect('250', $data.'.');
+        } finally {
+            fclose($sock);
         }
-        if (!$ok($r)) { fclose($sock); continue; }
-        if (!$ok($cmd("MAIL FROM:<$from>"))) { fclose($sock); continue; }
-        if (!$ok($cmd("RCPT TO:<$to>"))) { fclose($sock); continue; }
-        if (!$ok($cmd('DATA'))) { fclose($sock); continue; }
-        fwrite($sock, $data . "\r\n.\r\n");
-        $r = $read(); $log .= "DATA -> " . trim(substr($r, 0, 80)) . "\n";
-        $cmd('QUIT');
-        fclose($sock);
-        if ($ok($r)) return true;
     }
     return false;
 }
