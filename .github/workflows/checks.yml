@@ -19,3 +19,15 @@ jobs:
           python3 tests/endpoint.py
           python3 tests/site.py
           node --check public/site.js
+  cloudflare-offline:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node cloudflare/test.mjs
