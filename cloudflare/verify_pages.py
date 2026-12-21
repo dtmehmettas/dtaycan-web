@@ -14,7 +14,12 @@ for f in root.rglob('*.html'):
     s = f.read_text()
     for block in re.findall('<script type="application/ld\\+json">(.*?)</script>',s,re.S):
         json.loads(block)
-    for link in re.findall('(?:href|src|srcset|content)="(/[^"]+)"',s):
+    for candidates in re.findall('srcset="([^"]+)"',s):
+        for item in candidates.split(','):
+            ref = item.strip().split()[0]
+            if ref.startswith('/'):
+                assert (root/ref.lstrip('/')).is_file(), (f,ref)
+    for link in re.findall('(?:href|src|content)="(/[^"]+)"',s):
         path = unquote(urlsplit(link).path).lstrip('/')
         assert '..' not in Path(path).parts
         assert (root/path).exists() or (root/(path+'.html')).exists(), (f,path)
