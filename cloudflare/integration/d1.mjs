@@ -7,10 +7,13 @@ const worker = read('appointments.mjs').replace("import {choices} from './choice
 const mf = new Miniflare({
   modules:true,compatibilityDate:'2025-12-01',
   d1Databases:['DT_REQUESTS'],bindings:{DT_KEY:randomBytes(32).toString('base64')},
-  script:worker.replaceAll('export async function','async function')+`
+  script:worker.replaceAll('export async function','async function')+
+    read('worker.mjs').replace(/^import .*$/gm,'')
+      .replace('export default {','const adapter = {')+`
     export default {fetch(request,env) {
-      return appointment(request,env,async()=>{if(request.headers.has('simulate-error'))throw Error()})
-    }}
+      if (request.headers.has('simulate-error')) return adapter.fetch(request,env);
+      return appointment(request,env,async()=>{})
+    },scheduled(event,env) {return maintain(env, async()=>{})}}
   `
 });
 try {
@@ -22,6 +25,10 @@ try {
   assert.equal((await row()).state,'pending');
   assert.ok(!(await row()).payload.includes('Test'));
   assert.equal((await submit()).status,429);
+  await db.prepare('UPDATE dt_requests SET created=created-120000').run();
+  const runtime=await mf.getWorker();
+  await runtime.scheduled();
+  assert.deepEqual(await row(),{state:'sent',payload:null});
   await db.prepare('UPDATE dt_limits SET expires=0').run();
   assert.equal((await submit()).status,200);
   assert.deepEqual(await row(),{state:'sent',payload:null});

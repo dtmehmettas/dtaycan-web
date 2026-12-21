@@ -10,6 +10,7 @@ assert not problems, problems[:10]
 options = {}
 form_counts = dict.fromkeys(LANGS,0)
 for f in root.rglob('*.html'):
+    if f.name=="yandex_fcb7d8f7248e13aa.html": continue
     s = f.read_text()
     for block in re.findall('<script type="application/ld\\+json">(.*?)</script>',s,re.S):
         json.loads(block)
