@@ -1,0 +1,7 @@
+{
+  "name": "dtaycan-worker-tests",
+  "private": true,
+  "devDependencies": {
+    "miniflare": "4.20260730.0"
+  }
+}
