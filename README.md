@@ -22,3 +22,11 @@ Site haritasındaki 457 sayfa, 404, robots.txt, sitemap.xml, llms.txt, CSS, JS, 
     python3 cloudflare/mobile.py
 
 Son komut Playwright ve Chromium gerektirir. Seçenekler değiştiğinde python3 -B cloudflare/verify_pages.py --generate ile Worker seçeneklerini yeniden üretin.
+
+## Yayın ve izleme
+
+GitHub Actions, deploy dalındaki pages/ değişikliklerini test eder. CLOUDFLARE_ACCOUNT_ID ve yalnız ilgili hesapta Pages düzenleme yetkili CLOUDFLARE_API_TOKEN tanımlanmışsa dtaycan projesinin main ortamına yükler. Eksikse uyarı verir ve yüklemeyi atlar. Test sonucu tek başına yayını kanıtlamaz. Worker ayrı yönetilir. Pull request açılması yayın tetiklemez. Gizli değerleri depoya veya sohbetlere yazmayın.
+
+Site health iş akışı saatlerin 13. ve 43. dakikalarında salt okunur kontroller yapar. GitHub yoğunluğuna göre gecikebilir. GET /form/randevu için beklenen yanıt 405'tir. Bu denetim gerçek e-posta göndermez. İkinci kontrol ChatGPT'de saatlik olarak yapılandırılmıştır.
+
+Rehber ve portre görsellerinin 440 piksel sürümlerini yenilemek için ImageMagick ile proje kökünde sh cloudflare/thumbnails.sh çalıştırın. WebP asıllarını saklayın.
