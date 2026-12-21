@@ -34,3 +34,5 @@ jobs:
       - run: python3 -B cloudflare/test_pages.py
       - run: python3 -B cloudflare/verify_pages.py
       - run: node --check pages/site.js
+      - run: npm ci --prefix cloudflare/integration --no-audit --no-fund
+      - run: node cloudflare/integration/d1.mjs

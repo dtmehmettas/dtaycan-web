@@ -30,6 +30,12 @@ with sync_playwright() as pw:
     page.emulate_media(reduced_motion='reduce')
     for lang in 'tr en de ru fr bg fa ar'.split():
         prefix = '/' if lang=='tr' else '/'+lang+'/'
+        notice = '/kvkk' if lang=='tr' else prefix+'privacy'
+        if not baseline:
+            page.goto('https://offline.test'+notice)
+            assert page.locator('html').get_attribute('lang')==lang
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),notice
+            assert page.locator('main h2').count()>=6
         for path in [prefix,prefix+('iletisim' if lang=='tr' else 'contact')]:
             page.goto('https://offline.test'+path)
             page.add_style_tag(content="*{scroll-behavior:auto!important;transition:none!important}")
@@ -37,6 +43,7 @@ with sync_playwright() as pw:
             width=page.evaluate('document.documentElement.scrollWidth')
             print(path,width,flush=True)
             if baseline: continue
+            assert page.locator('#randevuForm a').get_attribute('href')==notice
             assert width<=320
             page.click('#burger')
             assert page.locator('#menu').is_visible()

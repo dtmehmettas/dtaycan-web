@@ -24,3 +24,12 @@ Cloudflare kaynak haritasındaki özgün src/index.js dosyasını özel bir konu
 ## Pages paketini karşılaştırma
 
 Açılmış yayın klasörünü depodan ayrı tutun. `python3 cloudflare/check_pages.py /path/to/pages` komutu dosya değiştirmeden site haritasını, canonical ve hreflang bağlantılarını, sekiz dilde form alanlarını ve sunucu dosyalarını kontrol eder. İlk 20 bulguyu ve toplam sayıyı gösterir. Bu kontrol HTML form hedeflerini okur. JavaScript tarafından seçilen hedefleri, Pages yönlendirmelerini ve çalışma zamanı davranışını ayrıca doğrulayın. CI hem sentetik örnekleri hem de pages dizinindeki yayın kopyasını kontrol eder.
+
+## Yerel D1 entegrasyonu
+
+Proje kökünde Node 24 ile aşağıdaki komutları çalıştırın.
+
+    npm ci --prefix cloudflare/integration --no-audit --no-fund
+    node cloudflare/integration/d1.mjs
+
+Test geçici Miniflare veritabanı, rastgele tek kullanımlık anahtar ve taklit e-posta hizmeti kullanır. Üretim hesabına bağlanmaz. Başarısız gönderimi, şifreli kaydı, hız sınırını, yeniden denemeyi ve başarılı teslimden sonra içeriğin kaldırılmasını doğrular.

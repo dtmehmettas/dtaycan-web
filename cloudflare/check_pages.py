@@ -66,10 +66,9 @@ def audit(root):
         if canonical != [url] or len(p.select('h1')) != 1:
             issues.append(f'Canonical or H1: {url}')
         alternate = {a['hreflang']:unquote(a.get('href','')) for a in links if a.get('hreflang')}
-        if name.rstrip('/') != 'kvkk':
-            groups[url] = alternate
-            if set(alternate) != LANGS | {'x-default'} or alternate.get(lang) != url:
-                issues.append(f'Language links: {url}')
+        groups[url] = alternate
+        if set(alternate) != LANGS | {'x-default'} or alternate.get(lang) != url:
+            issues.append(f'Language links: {url}')
         for i,(tag,attrs) in enumerate(p.tags):
             if tag != 'form':
                 continue

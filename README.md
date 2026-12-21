@@ -12,7 +12,7 @@ Site haritasındaki 457 sayfa, 404, robots.txt, sitemap.xml, llms.txt, CSS, JS, 
 
 - Canlı www ana sayfası ana alana 301 yönlendirmesi yapıyor. pages.dev kök yanıtında noindex var. Canlı ana sayfa yeniden doğrulama, JS 4 saat önbellek kullanıyor. İnceleme sırasında ana sayfa yanıtında CSP, HSTS ve X-Frame-Options görülmedi. Üretim ayarları değiştirilmedi.
 - Sekiz dil ve 16 formda 320 piksel genişliğinde taşma doğrulandı. Düzeltilen kopyada menü, Esc, hata sonrası veri koruma ve başarılı gönderim sonrası temizleme sahte yanıtlarla test edildi. Gerçek hasta verisi veya e-posta kullanılmadı.
-- Güncel form yolu /form/randevu. Yabancı dil düğmeleri, kaynak açıklamaları ve menü etiketleri yerelleştirildi. Ana başlık JavaScript olmadan da görünüyor. KVKK aktarım metni teknik taslaktır. Gerçek veri akışı, sağlayıcılar, günlükler, veri aktarımının hukuki dayanağı ve saklama koşulları yayın öncesinde doğrulanmalıdır. Türkçe aydınlatma metninin tam çevirileri ve tıbbi dil kontrolü henüz yapılmadı.
+- Güncel form yolu /form/randevu. Yabancı dil düğmeleri, kaynak açıklamaları ve menü etiketleri yerelleştirildi. Ana başlık JavaScript olmadan da görünüyor. KVKK aktarım metni teknik taslaktır. Gerçek veri akışı, sağlayıcılar, günlükler, veri aktarımının hukuki dayanağı ve saklama koşulları yayın öncesinde doğrulanmalıdır. Yedi yeni yerelleştirilmiş aydınlatma taslağıyla aday sürümde 464 URL bulunuyor. Çeviriler, hukuki dayanaklar, belirtilen süreler ve tıbbi dil uzman kontrolü bekliyor.
 
 ## Yerel testler
 
