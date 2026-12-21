@@ -1,3 +1,4 @@
+import {choices} from './choices.mjs';
 // Only the dtaycan handler uses these bindings. Keep shared Worker routing intact.
 function reply(status, ok = false) {
   const headers = {'Cache-Control':'no-store, private'};
@@ -8,7 +9,7 @@ function reply(status, ok = false) {
 
 function fields(form) {
   const result = {};
-  for (const [key, limit] of Object.entries({ad:80, telefon:24, konu:80, zaman:80, not:1000, kvkk:8, site:0})) {
+  for (const [key, limit] of Object.entries({ad:80, telefon:24, konu:80, zaman:80, not:500, dil:2, kvkk:8, site:0})) {
     const values = form.getAll(key);
     const value = values[0] ?? '';
     if (values.length > 1 || typeof value !== 'string' || value.length > limit) return;
@@ -16,6 +17,10 @@ function fields(form) {
     if (/\p{Cc}/u.test(result[key])) return;
   }
   if (!result.ad || result.kvkk !== 'on') return;
+  const language = result.dil || 'tr';
+  if (!Object.hasOwn(choices, language)) return;
+  const menu = choices[language];
+  if (!menu.konu.includes(result.konu) || !(menu.zaman ?? ['']).includes(result.zaman)) return;
   result.telefon = result.telefon.replace(/[٠-٩۰-۹]/g, n => String(n.charCodeAt(0) & 15));
   if (!/^\+?[0-9 ().-]+$/.test(result.telefon) ||
       !/^\d{10,15}$/.test(result.telefon.replace(/\D/g,''))) return;

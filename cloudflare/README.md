@@ -15,7 +15,7 @@ Cloudflare kaynak haritasındaki özgün src/index.js dosyasını özel bir konu
 
 ## Yayın koşulları
 
-- Güncel Pages paketinde bütün form gönderimlerini inceleyin. Özellikle kvkk=on, telefon uzunluğu, konu ve zaman seçeneklerini doğrulayın. Canlı formun alanları doğrulanmadan etkinleştirmeyin.
+- Güncel Pages paketinde bütün form gönderimlerini inceleyin. Canlı HTML içinde 16 formda kvkk=on doğrulandı. Konu ve zaman seçenekleri pages dizininden üretildi. Yayın öncesinde test ortamında tarayıcıdan Worker’a uçtan uca doğrulayın.
 - Ayrı bir test Worker'ı ve boş D1 üzerinde schema.sql uygulayın. DT_REQUESTS bağlantısı ve Worker secret olarak base64 kodlu rastgele 32 bayt DT_KEY gereklidir. Anahtarı Git'e koymayın. Anahtar değişiminden önce bekleyen kayıtları işleyin. Bağlantılar eksikse form 503 döndürür.
 - Gönderim öncesi şifreli kayıt yazılır. E-posta kabulünde içerik temizlenir. pending başarısız, uzun süredir sending durumundaki kayıtlar belirsizdir. Kimlik ve zaman dışında kişisel veri göstermeyen bir operasyon alarmı kurun. Yetkili kişi teslimi kontrol etmeden tekrar göndermeyin. Otomatik tekrar gönderim yoktur. recover yalnızca yetkili özel ortamda kullanılmalıdır.
 - Taslak süreler sent için 10 dakika, diğerleri için 7 gün ve hız sınırlaması için 20 saniyedir. Fiziksel silme scheduled görevinin çalışmasına bağlıdır. KVKK, veri aktarımı, yedekler, D1 Time Travel ve saklama süreleri onaylanmadan üretimde veri toplamaya başlamayın. Zamanlayıcı ve alarm henüz kurulmadı.
@@ -23,4 +23,4 @@ Cloudflare kaynak haritasındaki özgün src/index.js dosyasını özel bir konu
 
 ## Pages paketini karşılaştırma
 
-Açılmış yayın klasörünü depodan ayrı tutun. `python3 cloudflare/check_pages.py /path/to/pages` komutu dosya değiştirmeden site haritasını, canonical ve hreflang bağlantılarını, sekiz dilde form alanlarını ve sunucu dosyalarını kontrol eder. İlk 20 bulguyu ve toplam sayıyı gösterir. Bu kontrol HTML form hedeflerini okur. JavaScript tarafından seçilen hedefleri, Pages yönlendirmelerini ve çalışma zamanı davranışını ayrıca doğrulayın. CI yalnızca sentetik örnekleri kullanır.
+Açılmış yayın klasörünü depodan ayrı tutun. `python3 cloudflare/check_pages.py /path/to/pages` komutu dosya değiştirmeden site haritasını, canonical ve hreflang bağlantılarını, sekiz dilde form alanlarını ve sunucu dosyalarını kontrol eder. İlk 20 bulguyu ve toplam sayıyı gösterir. Bu kontrol HTML form hedeflerini okur. JavaScript tarafından seçilen hedefleri, Pages yönlendirmelerini ve çalışma zamanı davranışını ayrıca doğrulayın. CI hem sentetik örnekleri hem de pages dizinindeki yayın kopyasını kontrol eder.

@@ -1,3 +1,4 @@
+import {choices} from './choices.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -15,7 +16,7 @@ const db = {
 };
 const env = {DT_REQUESTS:db,DT_KEY:btoa('x'.repeat(32))};
 const url = 'https://dtaycan.com.tr/form/randevu';
-const sample = {ad:'Synthetic',telefon:'+۹۰۵۵۵۱۲۳۴۵۶۷',kvkk:'on',not:'private-note'};
+const sample = {ad:'Synthetic',konu:choices.tr.konu[0],zaman:choices.tr.zaman[0],telefon:'+۹۰۵۵۵۱۲۳۴۵۶۷',kvkk:'on',not:'private-note'};
 let counter = 0;
 function req(overrides={}, ip=String(++counter)) {
   return new Request(url,{method:'POST',headers:{'cf-connecting-ip':ip},
@@ -23,7 +24,7 @@ function req(overrides={}, ip=String(++counter)) {
 }
 test('invalid input cannot send',async()=>{
   const never = ()=>assert.fail();
-  for (const fields of [{kvkk:''},{ad:''},{telefon:'abcd'},{site:'bot'},{not:'x'.repeat(1001)}])
+  for (const fields of [{kvkk:''},{ad:''},{telefon:'abcd'},{site:'bot'},{konu:'invalid'},{dil:'xx'},{zaman:'invalid'},{not:'x'.repeat(1001)}])
     assert.equal((await appointment(req(fields),env,never)).status,422);
   assert.equal((await appointment(new Request(url),env,never)).status,405);
   const foreign=req();
@@ -74,4 +75,12 @@ if(process.env.DT_FIXTURE) test('actual Worker adapter with simulated Cloudflare
     assert.equal(logs.length,0);
     assert.equal((await worker.fetch(new Request('https://lsdenttek.com.tr/form/iletisim'),{})).status,405);
   } finally {console.log=old}
+});
+
+test('accept real selections for each language',async()=>{
+  for (const [dil,menu] of Object.entries(choices)) {
+    const input = {dil,konu:menu.konu[1],zaman:menu.zaman?.[1] ?? ''};
+    const res = await appointment(req(input),env,async()=>{});
+    assert.equal(res.status,200,dil);
+  }
 });

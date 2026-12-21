@@ -5,7 +5,9 @@ import {createHash} from 'node:crypto';
 const source = readFileSync(process.argv[2],'utf8').trimEnd()+'\n';
 const signature = createHash('sha256').update(source).digest('hex');
 if (signature !== '93263ef69d404ae8ee98b0a3240498cbfbf1d66de67515fc405ac4791fb1255f') throw Error('Worker changed. Review the new source before rebuilding.');
-const handler = readFileSync(new URL('./appointments.mjs',import.meta.url),'utf8');
+const choices = readFileSync(new URL('./choices.mjs',import.meta.url),'utf8');
+const handler = readFileSync(new URL('./appointments.mjs',import.meta.url),'utf8')
+  .replace("import {choices} from './choices.mjs';", choices.replace('export const','const'));
 const hook = `
     if (alanAdi === "dtaycan.com.tr") {
       return appointment(request, env, async f => {
